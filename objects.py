@@ -118,6 +118,11 @@ class Planet:
             self.pos_x += self.speed_x * self.dt
             self.pos_y += self.speed_y * self.dt
 
+    def vectors(self):
+        tangent_vector = np.array([-self.speed_y, self.speed_x])
+        sun_vector = np.array([self.pos_x - self.pos_x_sun, self.pos_y - self.pos_y_sun])
+        return tangent_vector, sun_vector
+
 
 # TODO: implement moons class, work on it and make it work
 class Moons: 

@@ -1,6 +1,7 @@
 from matplotlib import pyplot as plt
 import math
 from matplotlib.animation import FuncAnimation
+from matplotlib.widgets import Button, Slider
 plt.style.use('dark_background')
 
 from objects import Planet, Moons, Suns
@@ -51,72 +52,93 @@ Earth_moon = Moons(weight=7.35e22, pos_x=151, pos_y=0, planet=Earth)
 # ====================================================================================
 # setup plot
 # ====================================================================================
-fig, (ax) = plt.subplots(1, 1, figsize=(16, 16))
+fig, (ax) = plt.subplots(1, 1, figsize=(8, 8), subplot_kw={'projection': '3d'})
+
+ax.set_title("Solar System Simulation", fontsize=20, pad=20)
 
 ax.set_xlim(-4.6, 4.6)
 ax.set_ylim(-4.6, 4.6)
+ax.set_zlim(-4.6, 4.6)
+ax.set_box_aspect([1,1,1])  # equal aspect ratio
 ax.spines['left'].set_position('center')
 ax.spines['bottom'].set_position('center')
-ax.axis("off")
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.set_xlabel("X Position (log scale)", labelpad=15)
+ax.set_ylabel("Y Position (log scale)", labelpad=15)
+ax.set_zlabel("Z Position (log scale)", labelpad=15)
+
+# adjust the main plot to make room for the sliders
+fig.subplots_adjust(left=0.25, bottom=0.25)
+
+speed_slider_ax = fig.add_axes([0.25, 0.1, 0.65, 0.03], facecolor='lightgoldenrodyellow')
+speed_slider = Slider(
+    ax=speed_slider_ax,
+    label='Simulation Speed',
+    valmin=10,
+    valmax=1000,
+    valinit=60,
+)
+
 
 # ====================================================================================
 # animation function
 # ====================================================================================
 
 # scatter sun and planets
-Sun_data = ax.scatter(*log_scale(Sun.pos_x, Sun.pos_y), s = 2000, color="orange", edgecolors="red")
-Earth_data = ax.scatter(*log_scale(Earth.pos_x, Earth.pos_y), s = 20, color="blue", edgecolors="green")
-Mars_data = ax.scatter(*log_scale(Mars.pos_x, Mars.pos_y), s = 15, color="red", edgecolors="darkred")
-Venus_data = ax.scatter(*log_scale(Venus.pos_x, Venus.pos_y), s = 18, color="yellow", edgecolors="gold")
-Jupiter_data = ax.scatter(*log_scale(Jupiter.pos_x, Jupiter.pos_y), s = 200, color="brown", edgecolors="saddlebrown")
-Mercury_data = ax.scatter(*log_scale(Mercury.pos_x, Mercury.pos_y), s = 10, color="grey", edgecolors="darkgrey")
-Saturn_data = ax.scatter(*log_scale(Saturn.pos_x, Saturn.pos_y), s = 150, color="goldenrod", edgecolors="darkgoldenrod")
-Uranus_data = ax.scatter(*log_scale(Uranus.pos_x, Uranus.pos_y), s = 70, color="lightblue", edgecolors="deepskyblue")
-Neptune_data = ax.scatter(*log_scale(Neptune.pos_x, Neptune.pos_y), s = 70, color="darkblue", edgecolors="navy")
-Pluto_data = ax.scatter(*log_scale(Pluto.pos_x, Pluto.pos_y), s = 5, color="white", edgecolors="lightgrey")
-Ceres_data = ax.scatter(*log_scale(Ceres.pos_x, Ceres.pos_y), s = 5, color="lightgrey", edgecolors="grey")
+Sun_data = ax.scatter(*log_scale(Sun.pos_x, Sun.pos_y), s = 3000, color="yellow", edgecolors="gold")
+Earth_data = ax.scatter(*log_scale(Earth.pos_x, Earth.pos_y), s = 30, color="blue", edgecolors="lightblue")
+Mars_data = ax.scatter(*log_scale(Mars.pos_x, Mars.pos_y), s = 20, color="red", edgecolors="lightcoral")
+Venus_data = ax.scatter(*log_scale(Venus.pos_x, Venus.pos_y), s = 28, color="orange", edgecolors="gold")
+Jupiter_data = ax.scatter(*log_scale(Jupiter.pos_x, Jupiter.pos_y), s = 300, color="brown", edgecolors="sandybrown")
+Mercury_data = ax.scatter(*log_scale(Mercury.pos_x, Mercury.pos_y), s = 15, color="grey", edgecolors="darkgrey")
+Saturn_data = ax.scatter(*log_scale(Saturn.pos_x, Saturn.pos_y), s = 180, color="goldenrod", edgecolors="khaki")
+Uranus_data = ax.scatter(*log_scale(Uranus.pos_x, Uranus.pos_y), s = 150, color="lightblue", edgecolors="deepskyblue")
+Neptune_data = ax.scatter(*log_scale(Neptune.pos_x, Neptune.pos_y), s = 150, color="darkblue", edgecolors="royalblue")
+
+# scatter dwarf planets
+Pluto_data = ax.scatter(*log_scale(Pluto.pos_x, Pluto.pos_y), s = 8, color="lightgrey", edgecolors="grey")
+Ceres_data = ax.scatter(*log_scale(Ceres.pos_x, Ceres.pos_y), s = 6, color="lightgrey", edgecolors="grey")
 
 # scatter moons
 #Earth_moon_data = ax.scatter(*log_scale(Earth_moon.pos_x, Earth_moon.pos_y), s = 5, color="lightgrey", edgecolors="grey")
 
-text = ax.text(-4.5, 4.2, "Solar System Simulation", fontsize=12, color="white")
 
 
 # ====================================================================================
 # update function for animation
 # ====================================================================================
 def update(i):
-    Sun.move(steps=60)
-    
+    # convert days to steps based on slider value, use int for whole number of steps
+    Sun.move(steps=int(speed_slider.val))
+
     # move planets
-    Earth.move(steps=60)
-    Mars.move(steps=60)
-    Venus.move(steps=60)
-    Jupiter.move(steps=60)
-    Mercury.move(steps=60)
-    Saturn.move(steps=60)
-    Neptune.move(steps=60)
-    Uranus.move(steps=60)
-    
-    Pluto.move(steps=60)
-    Ceres.move(steps=60)
+    Earth.move(steps=int(speed_slider.val))
+    Mars.move(steps=int(speed_slider.val))
+    Venus.move(steps=int(speed_slider.val))
+    Jupiter.move(steps=int(speed_slider.val))
+    Mercury.move(steps=int(speed_slider.val))
+    Saturn.move(steps=int(speed_slider.val))
+    Neptune.move(steps=int(speed_slider.val))
+    Uranus.move(steps=int(speed_slider.val))
+
+    Pluto.move(steps=int(speed_slider.val))
+    Ceres.move(steps=int(speed_slider.val))
 
     #Earth_moon.move(steps=60)
 
-    Sun_data.set_offsets([*log_scale(Sun.pos_x, Sun.pos_y)])
-    Earth_data.set_offsets([*log_scale(Earth.pos_x, Earth.pos_y)])
-    Mars_data.set_offsets([*log_scale(Mars.pos_x, Mars.pos_y)])
-    Venus_data.set_offsets([*log_scale(Venus.pos_x, Venus.pos_y)])
-    Jupiter_data.set_offsets([*log_scale(Jupiter.pos_x, Jupiter.pos_y)])
-    Mercury_data.set_offsets([*log_scale(Mercury.pos_x, Mercury.pos_y)])
-    Saturn_data.set_offsets([*log_scale(Saturn.pos_x, Saturn.pos_y)])
-    Uranus_data.set_offsets([*log_scale(Uranus.pos_x, Uranus.pos_y)])
-    Neptune_data.set_offsets([*log_scale(Neptune.pos_x, Neptune.pos_y)])
-    Pluto_data.set_offsets([*log_scale(Pluto.pos_x, Pluto.pos_y)])
-    #Earth_moon_data.set_offsets([*log_scale(Earth_moon.pos_x, Earth_moon.pos_y)])
-    Ceres_data.set_offsets([*log_scale(Ceres.pos_x, Ceres.pos_y)])
-
-   
+    # update scatter plot data
+    Sun_data._offsets3d = ([log_scale(Sun.pos_x, Sun.pos_y)[0]], [log_scale(Sun.pos_x, Sun.pos_y)[1]], [0])
+    Earth_data._offsets3d = ([log_scale(Earth.pos_x, Earth.pos_y)[0]], [log_scale(Earth.pos_x, Earth.pos_y)[1]], [0])
+    Mars_data._offsets3d = ([log_scale(Mars.pos_x, Mars.pos_y)[0]], [log_scale(Mars.pos_x, Mars.pos_y)[1]], [0])
+    Venus_data._offsets3d = ([log_scale(Venus.pos_x, Venus.pos_y)[0]], [log_scale(Venus.pos_x, Venus.pos_y)[1]], [0])
+    Jupiter_data._offsets3d = ([log_scale(Jupiter.pos_x, Jupiter.pos_y)[0]], [log_scale(Jupiter.pos_x, Jupiter.pos_y)[1]], [0])
+    Mercury_data._offsets3d = ([log_scale(Mercury.pos_x, Mercury.pos_y)[0]], [log_scale(Mercury.pos_x, Mercury.pos_y)[1]], [0])
+    Saturn_data._offsets3d = ([log_scale(Saturn.pos_x, Saturn.pos_y)[0]], [log_scale(Saturn.pos_x, Saturn.pos_y)[1]], [0])
+    Uranus_data._offsets3d = ([log_scale(Uranus.pos_x, Uranus.pos_y)[0]], [log_scale(Uranus.pos_x, Uranus.pos_y)[1]], [0])
+    Neptune_data._offsets3d = ([log_scale(Neptune.pos_x, Neptune.pos_y)[0]], [log_scale(Neptune.pos_x, Neptune.pos_y)[1]], [0])
+    Pluto_data._offsets3d = ([log_scale(Pluto.pos_x, Pluto.pos_y)[0]], [log_scale(Pluto.pos_x, Pluto.pos_y)[1]], [0])
+    Ceres_data._offsets3d = ([log_scale(Ceres.pos_x, Ceres.pos_y)[0]], [log_scale(Ceres.pos_x, Ceres.pos_y)[1]], [0])  
 
     return Earth_data, Mars_data, Venus_data, Jupiter_data, Mercury_data, Saturn_data, Uranus_data, Neptune_data, Pluto_data#, Earth_moon_data
 
